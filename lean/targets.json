@@ -9,5 +9,38 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-234612-AFE0-PolynomialRepetitionsForBeamSplitterUnitaryDesign",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Fix an integer $k\\ge 1$. For each $n\\ge 2$, let $U_{0,n}$ be a connected, time-ordered pattern of $J_n$ RBS or FBS gates on $n$ qubits, where $J_n=O(n^a)$ for some $a\\ge 0$. In the weight-$k$ sector for $n>k$, write $d_{k,n}=\\binom nk$. For a sequence of positive integers $(L_n)$, let $U_{n,L_n}(\\theta)$ be the circuit obtained by repeating $U_{0,n}$ exactly $L_n$ times, with fresh independent uniform angles on $[0,2\\pi]$ for every gate occurrence. Define the error by\n$$\nD_n(L_n)=\\left\\|\\mathbb E_{V\\sim \\mu_{\\mathrm{Haar}}(U(d_{k,n}))}\\big[V^{\\otimes 2}\\otimes\\overline V^{\\otimes 2}\\big]-\\mathbb E_\\theta\\big[U_{n,L_n}(\\theta)^{\\otimes 2}\\otimes\\overline{U_{n,L_n}(\\theta)}^{\\otimes 2}\\big]\\right\\|_{\\mathrm{op}}.\n$$\nThe bar denotes entrywise complex conjugation and the norm is the Euclidean operator norm.\n\nAll growth conditions are as $n\\to\\infty$ with $k$ fixed. The exponential bound allows constants $C>0$, $\\alpha>0$, and a threshold depending on the family and repetition sequence, with $D_n(L_n)\\le C e^{-\\alpha n}$ for all sufficiently large $n$.\n\nFor every such family, does there exist a positive-integer repetition sequence with $L_n=O(n^b)$ for some $b\\ge 0$ and $D_n(L_n)=O(e^{-\\alpha n})$ for some $\\alpha>0$?",
+          "title": "Can polynomially many beam splitter repetitions yield a unitary two-design?",
+          "value": "Determines whether a polynomial bound on repetitions can achieve exponential accuracy for the complex unitary Haar second moment of a connected beam splitter circuit."
+        },
+        "zh": {
+          "statement": "固定整数 $k\\ge 1$。对每个 $n\\ge 2$，设 $U_{0,n}$ 是 $n$ 个量子比特上的一个连通 RBS 或 FBS 门模式，含按时间排序的 $J_n$ 个门，并且 $J_n=O(n^a)$ 对某个 $a\\ge 0$ 成立。在 $n>k$ 时，记重量 $k$ 扇区的维数为 $d_{k,n}=\\binom nk$。对正整数序列 $(L_n)$，令 $U_{n,L_n}(\\theta)$ 为将 $U_{0,n}$ 重复恰好 $L_n$ 次得到的电路。每次使用每个门时，其角度均在 $[0,2\\pi]$ 上独立均匀抽取。定义误差\n$$\nD_n(L_n)=\\left\\|\\mathbb E_{V\\sim \\mu_{\\mathrm{Haar}}(U(d_{k,n}))}\\big[V^{\\otimes 2}\\otimes\\overline V^{\\otimes 2}\\big]-\\mathbb E_\\theta\\big[U_{n,L_n}(\\theta)^{\\otimes 2}\\otimes\\overline{U_{n,L_n}(\\theta)}^{\\otimes 2}\\big]\\right\\|_{\\mathrm{op}}.\n$$\n上划线表示逐项复共轭，范数为欧氏算子范数。\n\n所有增长条件均取固定 $k$、$n\\to\\infty$。指数界允许常数 $C>0$、$\\alpha>0$ 以及起始阈值依赖于门模式族与重复次数序列，并要求所有充分大的 $n$ 满足 $D_n(L_n)\\le C e^{-\\alpha n}$。\n\n对每个这样的门模式族，是否都存在正整数重复次数序列及 $b\\ge 0$、$\\alpha>0$，使得 $L_n=O(n^b)$ 且 $D_n(L_n)=O(e^{-\\alpha n})$？",
+          "title": "多项式次数的分束器重复能否得到近似酉二设计？",
+          "value": "判定连通分束器模式能否在多项式次数的重复内，以指数精度逼近复酉 Haar 二阶矩。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Léo Monbroussou",
+          "Eliott Z. Mamon",
+          "Jonas Landman",
+          "Alex B. Grilo",
+          "Romain Kukla",
+          "Elham Kashefi"
+        ],
+        "locator": "Appendix F, subsection ten, page 46, the existence question about polynomially many repetitions preceding Equation F dot Ninety-three and its ensuing discussion, with the error defined in Equations F dot Ninety and F dot Ninety-one.",
+        "path": "README.md",
+        "prior_credit": "Monbroussou, Mamon, Landman, Grilo, Kukla and Kashefi raised the polynomial repetition question and credited Larocca and coauthors for the criterion they use to express it.",
+        "revision": "535b12ab18ba305337e1668d6f7c83ed1f658cbe",
+        "sha256": "ca4cbb8543f2e30a5867d255b31b17c0d5b9564556622d5415f9e66e1a0c528e"
+      },
+      "state": "preparing",
+      "target_digest": "47bdbe5b2e3dce12598ef35b371727b84a62b15de580fa252c25347448ac000e"
+    }
+  }
 }
