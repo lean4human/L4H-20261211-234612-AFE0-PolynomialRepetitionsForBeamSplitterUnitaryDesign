@@ -1,0 +1,116 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Fix an integer $k\\ge 1$. For each $n\\ge 2$, let $U_{0,n}$ be a connected, time-ordered pattern of $J_n$ RBS or FBS gates on $n$ qubits, where $J_n=O(n^a)$ for some $a\\ge 0$. In the weight-$k$ sector for $n>k$, write $d_{k,n}=\\binom nk$. For a sequence of positive integers $(L_n)$, let $U_{n,L_n}(\\theta)$ be the circuit obtained by repeating $U_{0,n}$ exactly $L_n$ times, with fresh independent uniform angles on $[0,2\\pi]$ for every gate occurrence. Define the error by",
+      "id": "fixed-weight-sector",
+      "lean_fragment": "    ∀ k : ℕ, 1 ≤ k →\n    let X := fun n : ℕ => {s : Finset (Fin n) // s.card = k}\n    let Gate := fun n : ℕ => (Fin n × Fin n) × Bool\n    let Quad := fun n : ℕ => X n × X n × X n × X n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The computational basis of the sector consists of binary strings of length $n$ with exactly $k$ ones. Each gate acts on two distinct qubits. Connectivity means that the undirected graph of gate pairs on all $n$ qubits is connected. For each fixed configuration of the other qubits, the gate fixes $\\lvert 00\\rangle$ and $\\lvert 11\\rangle$. On $\\lvert 01\\rangle,\\lvert 10\\rangle$ its matrix is",
+      "id": "connected-pattern-family",
+      "lean_fragment": "    let connected : ∀ n, List (Gate n) → Prop :=\n      fun n gates =>\n        (∀ g ∈ gates, g.1.1 ≠ g.1.2) ∧\n          (SimpleGraph.fromRel (fun a b : Fin n =>\n            ∃ g ∈ gates, g.1.1 = a ∧ g.1.2 = b)).Connected\n    let polynomial : (ℕ → ℕ) → Prop := fun f =>\n      ∃ c a N : ℕ, 0 < c ∧ ∀ n, N ≤ n → 2 ≤ n → f n ≤ c * n ^ a\n    let positive : (ℕ → ℕ) → Prop := fun L => ∀ n, 2 ≤ n → 1 ≤ L n\n    ∀ gates : (n : ℕ) → List (Gate n),\n      (∀ n, 2 ≤ n → connected n (gates n)) →\n      polynomial (fun n => (gates n).length) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The computational basis of the sector consists of binary strings of length $n$ with exactly $k$ ones. Each gate acts on two distinct qubits. Connectivity means that the undirected graph of gate pairs on all $n$ qubits is connected. For each fixed configuration of the other qubits, the gate fixes $\\lvert 00\\rangle$ and $\\lvert 11\\rangle$. On $\\lvert 01\\rangle,\\lvert 10\\rangle$ its matrix is\n$$\n\\begin{pmatrix}\\cos\\theta & \\sigma\\sin\\theta\\\\-\\sigma\\sin\\theta & \\cos\\theta\\end{pmatrix},\n$$\nwhere $\\sigma=1$ for RBS and $\\sigma=(-1)^f$ for FBS, with $f$ the number of occupied qubits strictly between the two endpoints.",
+      "id": "beam-splitter-gates",
+      "lean_fragment": "    let swap := fun (n : ℕ) (g : Gate n) (s : X n) =>\n      s.val.map (Equiv.swap g.1.1 g.1.2).toEmbedding\n    let gateEntry : ∀ n, Gate n → ℝ → X n → X n → ℝ :=\n      fun n g θ row col =>\n        let lo := min g.1.1 g.1.2\n        let hi := max g.1.1 g.1.2\n        let flipped := swap n g col\n        if flipped = col.val then\n          if row = col then 1 else 0\n        else if row = col then Real.cos θ\n        else if row.val = flipped then\n          let between := (col.val.filter fun i => lo < i ∧ i < hi).card\n          let sign : ℝ := if g.2 = true then (-1 : ℝ) ^ between else 1\n          if lo ∈ col.val then sign * Real.sin θ else -sign * Real.sin θ\n        else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Fix an integer $k\\ge 1$. For each $n\\ge 2$, let $U_{0,n}$ be a connected, time-ordered pattern of $J_n$ RBS or FBS gates on $n$ qubits, where $J_n=O(n^a)$ for some $a\\ge 0$. In the weight-$k$ sector for $n>k$, write $d_{k,n}=\\binom nk$. For a sequence of positive integers $(L_n)$, let $U_{n,L_n}(\\theta)$ be the circuit obtained by repeating $U_{0,n}$ exactly $L_n$ times, with fresh independent uniform angles on $[0,2\\pi]$ for every gate occurrence. Define the error by",
+      "id": "periodic-independent-angle-moment",
+      "lean_fragment": "    let gateMoment : ∀ n, Gate n → Matrix (Quad n) (Quad n) ℂ :=\n      fun n g row col =>\n        let sample := fun j : Fin 8 =>\n          let θ := 2 * Real.pi * ((j.val : ℕ) : ℝ) / 8\n          ((gateEntry n g θ row.1 col.1 * gateEntry n g θ row.2.1 col.2.1 *\n            gateEntry n g θ row.2.2.1 col.2.2.1 * gateEntry n g θ row.2.2.2 col.2.2.2 : ℝ) : ℂ)\n        Finset.univ.sum sample / 8\n    let circuitMoment : ∀ n, List (Gate n) → ℕ → Matrix (Quad n) (Quad n) ℂ :=\n      fun n gates repetitions => (gates.reverse.map (gateMoment n)).prod ^ repetitions",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The Lean target uses the projection onto the span of the two unitary-invariant pairings for the complex Haar moment. Its angle averages use eight equally spaced angles per gate, which exactly integrate all Fourier modes that occur in a single-gate second moment.",
+      "id": "complex-haar-second-moment",
+      "lean_fragment": "    let pairVector : ∀ n, Quad n → ℂ := fun _ row =>\n      if row.1 = row.2.2.1 ∧ row.2.1 = row.2.2.2 then 1 else 0\n    let crossVector : ∀ n, Quad n → ℂ := fun _ row =>\n      if row.1 = row.2.2.2 ∧ row.2.1 = row.2.2.1 then 1 else 0\n    let haarMoment : ∀ n, Matrix (Quad n) (Quad n) ℂ :=\n      fun n row col =>\n        let d : ℂ := (Fintype.card (X n) : ℕ)\n        let p := pairVector n\n        let q := crossVector n\n        (d * (p row * p col + q row * q col) - (p row * q col + q row * p col)) /\n          (d * (d ^ 2 - 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Fix an integer $k\\ge 1$. For each $n\\ge 2$, let $U_{0,n}$ be a connected, time-ordered pattern of $J_n$ RBS or FBS gates on $n$ qubits, where $J_n=O(n^a)$ for some $a\\ge 0$. In the weight-$k$ sector for $n>k$, write $d_{k,n}=\\binom nk$. For a sequence of positive integers $(L_n)$, let $U_{n,L_n}(\\theta)$ be the circuit obtained by repeating $U_{0,n}$ exactly $L_n$ times, with fresh independent uniform angles on $[0,2\\pi]$ for every gate occurrence. Define the error by\n$$\nD_n(L_n)=\\left\\|\\mathbb E_{V\\sim \\mu_{\\mathrm{Haar}}(U(d_{k,n}))}\\big[V^{\\otimes 2}\\otimes\\overline V^{\\otimes 2}\\big]-\\mathbb E_\\theta\\big[U_{n,L_n}(\\theta)^{\\otimes 2}\\otimes\\overline{U_{n,L_n}(\\theta)}^{\\otimes 2}\\big]\\right\\|_{\\mathrm{op}}.\n$$\nThe bar denotes entrywise complex conjugation and the norm is the Euclidean operator norm.",
+      "id": "operator-norm-error",
+      "lean_fragment": "      let exponentiallySmall : (ℕ → ℕ) → Prop := fun L =>\n        ∃ (C α : ℝ) (N : ℕ), 0 < C ∧ 0 < α ∧ ∀ n, N ≤ n → 2 ≤ n → k < n →\n          ∀ v : Quad n → ℂ,\n            let A := haarMoment n - circuitMoment n (gates n) (L n)\n            Finset.univ.sum (fun i => ‖A.mulVec v i‖ ^ 2) ≤\n              (C * Real.exp (-α * (n : ℝ))) ^ 2 * Finset.univ.sum (fun i => ‖v i‖ ^ 2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "All growth conditions are as $n\\to\\infty$ with $k$ fixed. The exponential bound allows constants $C>0$, $\\alpha>0$, and a threshold depending on the family and repetition sequence, with $D_n(L_n)\\le C e^{-\\alpha n}$ for all sufficiently large $n$.\n\nFor every such family, does there exist a positive-integer repetition sequence with $L_n=O(n^b)$ for some $b\\ge 0$ and $D_n(L_n)=O(e^{-\\alpha n})$ for some $\\alpha>0$?",
+      "id": "polynomial-existence-and-exponential-accuracy",
+      "lean_fragment": "    let polynomial : (ℕ → ℕ) → Prop := fun f =>\n      ∃ c a N : ℕ, 0 < c ∧ ∀ n, N ≤ n → 2 ≤ n → f n ≤ c * n ^ a\n    let positive : (ℕ → ℕ) → Prop := fun L => ∀ n, 2 ≤ n → 1 ≤ L n\n    ∀ gates : (n : ℕ) → List (Gate n),\n      (∀ n, 2 ≤ n → connected n (gates n)) →\n      polynomial (fun n => (gates n).length) →\n      let exponentiallySmall : (ℕ → ℕ) → Prop := fun L =>\n        ∃ (C α : ℝ) (N : ℕ), 0 < C ∧ 0 < α ∧ ∀ n, N ≤ n → 2 ≤ n → k < n →\n          ∀ v : Quad n → ℂ,\n            let A := haarMoment n - circuitMoment n (gates n) (L n)\n            Finset.univ.sum (fun i => ‖A.mulVec v i‖ ^ 2) ≤\n              (C * Real.exp (-α * (n : ℝ))) ^ 2 * Finset.univ.sum (fun i => ‖v i‖ ^ 2)\n      ∃ L, positive L ∧ polynomial L ∧ exponentiallySmall L",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-72d8a7cde775f6e62138df5bc8ccc59aed2e531f",
+  "reading": {
+    "en": {
+      "contribution": "The target states the existence question on the fixed-weight sector as an operator-norm inequality. It represents the complex Haar second moment by projection onto two invariant pairings and evaluates each gate moment by exact averaging over eight equally spaced angles.",
+      "credit": "Léo Monbroussou, Eliott Z. Mamon, Jonas Landman, Alex B. Grilo, Romain Kukla and Elham Kashefi posed the question in Appendix F.10 of arXiv:2309.15547v4, page 46. They credit Larocca and coauthors, reference 11, Section 4.1, for the criterion used in Equation F.93.",
+      "motivation": "The paper asks whether repeating a connected beam splitter pattern polynomially many times can approximate the complex unitary Haar second moment to exponentially small operator-norm error. This tests a possible route from circuit depth to Haar-like variance estimates.",
+      "statement": "Fix an integer $k\\ge 1$. For each $n\\ge 2$, let $U_{0,n}$ be a connected, time-ordered pattern of $J_n$ RBS or FBS gates on $n$ qubits, where $J_n=O(n^a)$ for some $a\\ge 0$. In the weight-$k$ sector for $n>k$, write $d_{k,n}=\\binom nk$. For a sequence of positive integers $(L_n)$, let $U_{n,L_n}(\\theta)$ be the circuit obtained by repeating $U_{0,n}$ exactly $L_n$ times, with fresh independent uniform angles on $[0,2\\pi]$ for every gate occurrence. Define the error by\n$$\nD_n(L_n)=\\left\\|\\mathbb E_{V\\sim \\mu_{\\mathrm{Haar}}(U(d_{k,n}))}\\big[V^{\\otimes 2}\\otimes\\overline V^{\\otimes 2}\\big]-\\mathbb E_\\theta\\big[U_{n,L_n}(\\theta)^{\\otimes 2}\\otimes\\overline{U_{n,L_n}(\\theta)}^{\\otimes 2}\\big]\\right\\|_{\\mathrm{op}}.\n$$\nThe bar denotes entrywise complex conjugation and the norm is the Euclidean operator norm.\n\nAll growth conditions are as $n\\to\\infty$ with $k$ fixed. The exponential bound allows constants $C>0$, $\\alpha>0$, and a threshold depending on the family and repetition sequence, with $D_n(L_n)\\le C e^{-\\alpha n}$ for all sufficiently large $n$.\n\nFor every such family, does there exist a positive-integer repetition sequence with $L_n=O(n^b)$ for some $b\\ge 0$ and $D_n(L_n)=O(e^{-\\alpha n})$ for some $\\alpha>0$?",
+      "title": "Can polynomially many beam splitter repetitions yield a unitary two-design?"
+    },
+    "zh": {
+      "contribution": "Lean 目标直接写出固定汉明重量扇区上的存在性问题及算子范数界。它用两个酉不变配对所张空间的正交投影表示复酉 Haar 二阶矩，并用八个等距角度精确计算单门矩。",
+      "credit": "Léo Monbroussou、Eliott Z. Mamon、Jonas Landman、Alex B. Grilo、Romain Kukla 和 Elham Kashefi 在 arXiv:2309.15547v4 第 46 页附录 F.10 提出此问。作者把式（F.93）所用判据归于文献 [11] Larocca 等人的第 4.1 节。",
+      "motivation": "原文询问，连通的分束器门模式经多项式次数的重复后，能否以指数小的算子范数误差逼近复酉 Haar 二阶矩。这个问题检验能否从电路重复次数得到使用 Haar 方差估计所需的精度。",
+      "statement": "固定整数 $k\\ge 1$。对每个 $n\\ge 2$，设 $U_{0,n}$ 是 $n$ 个量子比特上的一个连通 RBS 或 FBS 门模式，含按时间排序的 $J_n$ 个门，并且 $J_n=O(n^a)$ 对某个 $a\\ge 0$ 成立。在 $n>k$ 时，记重量 $k$ 扇区的维数为 $d_{k,n}=\\binom nk$。对正整数序列 $(L_n)$，令 $U_{n,L_n}(\\theta)$ 为将 $U_{0,n}$ 重复恰好 $L_n$ 次得到的电路。每次使用每个门时，其角度均在 $[0,2\\pi]$ 上独立均匀抽取。定义误差\n$$\nD_n(L_n)=\\left\\|\\mathbb E_{V\\sim \\mu_{\\mathrm{Haar}}(U(d_{k,n}))}\\big[V^{\\otimes 2}\\otimes\\overline V^{\\otimes 2}\\big]-\\mathbb E_\\theta\\big[U_{n,L_n}(\\theta)^{\\otimes 2}\\otimes\\overline{U_{n,L_n}(\\theta)}^{\\otimes 2}\\big]\\right\\|_{\\mathrm{op}}.\n$$\n上划线表示逐项复共轭，范数为欧氏算子范数。\n\n所有增长条件均取固定 $k$、$n\\to\\infty$。指数界允许常数 $C>0$、$\\alpha>0$ 以及起始阈值依赖于门模式族与重复次数序列，并要求所有充分大的 $n$ 满足 $D_n(L_n)\\le C e^{-\\alpha n}$。\n\n对每个这样的门模式族，是否都存在正整数重复次数序列及 $b\\ge 0$、$\\alpha>0$，使得 $L_n=O(n^b)$ 且 $D_n(L_n)=O(e^{-\\alpha n})$？",
+      "title": "多项式次数的分束器重复能否得到近似酉二设计？"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-234612-AFE0-PolynomialRepetitionsForBeamSplitterUnitaryDesign",
+  "review_scope": {
+    "boundary_cases": "误差界只在 n≥2 且 n>k 的充分大 n 上检验。此时 1≤k<n，维数至少为二，Haar 投影公式的分母 d(d²−1) 可用。有限个 n 的门族和重复次数可按量词要求补齐。",
+    "correspondence": {
+      "conclusion": "对每个合格的模式族，问题所问是能否选取正整数序列 L_n，使 L_n 有多项式上界且 D_n(L_n) 有指数衰减上界。命题及其否定分别给出原问的肯定与否定答案。",
+      "correspondence": "Lean 量化固定 k、门模式族和重复序列，并把算子范数界写成对每个复向量的平方范数不等式。自然数多项式次数足以刻画这里的实指数大 O，因为 n≥2 时可把指数和常数向上取整。",
+      "definitions": "用大小为 k 的位置集给汉明重量扇区标号，RBS/FBS 的门条目由实平面旋转给出。独立门矩相乘得到重复电路矩，复酉 Haar 矩是到两个酉不变配对的张成空间的正交投影。误差比较这两个四重张量算子的欧氏算子范数。",
+      "hypotheses": "固定正整数 k。对每个 n≥2，给定一个覆盖 n 个比特的连通门图和按时间排列的门列表。门数 J_n 有多项式上界，各门次的角度在一整周期上独立均匀取样。此背景见引理 1、定义 9、定义 F.1 和定理 F.4 开头。",
+      "reviewer": "site-review-y_RHw58ydsj65JYJvoh1_52cE3HQja398ZyMn-wkjKA",
+      "scope": "此题录入附录 F.10 的多项式重复次数存在性问题。定理 F.4 的方差尺度问题涉及 Δ_n 的下界条件，式（F.94）研究随机模式矩阵谱隙，式（F.93）之后的讨论还提出二者的关系。",
+      "source_statement": "arXiv:2309.15547v4 第 46 页，附录 F.10，固定文本第 2995 至 2996 行。作者原句为 “In fact, the existence of a repetition number Ln ∈ O(poly(n)) such that the total unitary is an O(1/ exp(α n))-approximate 2-design (for some α > 0) is equivalent (due to [11, Section 4.1]) to:” 随后给出式（F.93）。误差按同页式（F.90）和（F.91）定义。"
+    },
+    "dependencies": "把单门四个实条目的乘积展开为频率绝对值至多为四的傅里叶和，即可核对八点平均的精确性。用两个配对的 Gram 矩阵验证 Haar 投影，再由独立性与矩乘法得到重复电路矩。",
+    "domains": "量化固定正整数 k、所有 n≥2 的有序 RBS/FBS 模式族和正整数重复次数序列。误差在 n>k 时作用于汉明重量基的四重张量空间，向量和算子取复数域。",
+    "nonvacuity": "每个 n≥2 取相邻比特上的 RBS 路径模式即可满足连通与 J_n=n−1。每个固定 k 都有无穷多个 n>k，因此指数误差要求作用于非平凡扇区，且检验范围无上界。",
+    "preparer": "site-publication-72d8a7cde775f6e62138df5bc8ccc59aed2e531f",
+    "reviewer": "site-review-y_RHw58ydsj65JYJvoh1_52cE3HQja398ZyMn-wkjKA",
+    "source_sha256": "ec6df62a30645c52a78f34be6a9bbaec72a942f4be9c39be39ee18d8c40f09b2",
+    "target_digest": "47bdbe5b2e3dce12598ef35b371727b84a62b15de580fa252c25347448ac000e"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Léo Monbroussou",
+      "Eliott Z. Mamon",
+      "Jonas Landman",
+      "Alex B. Grilo",
+      "Romain Kukla",
+      "Elham Kashefi"
+    ],
+    "locator": "Appendix F, subsection ten, page 46, the existence question about polynomially many repetitions preceding Equation F dot Ninety-three and its ensuing discussion, with the error defined in Equations F dot Ninety and F dot Ninety-one.",
+    "path": "README.md",
+    "prior_credit": "Monbroussou, Mamon, Landman, Grilo, Kukla and Kashefi raised the polynomial repetition question and credited Larocca and coauthors for the criterion they use to express it.",
+    "revision": "72d8a7cde775f6e62138df5bc8ccc59aed2e531f",
+    "sha256": "ec6df62a30645c52a78f34be6a9bbaec72a942f4be9c39be39ee18d8c40f09b2"
+  },
+  "source_digest": "ec6df62a30645c52a78f34be6a9bbaec72a942f4be9c39be39ee18d8c40f09b2",
+  "sources": {
+    "README.md": {
+      "sha256": "ec6df62a30645c52a78f34be6a9bbaec72a942f4be9c39be39ee18d8c40f09b2"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop := by\n  classical\n  exact\n    ∀ k : ℕ, 1 ≤ k →\n    let X := fun n : ℕ => {s : Finset (Fin n) // s.card = k}\n    let Gate := fun n : ℕ => (Fin n × Fin n) × Bool\n    let Quad := fun n : ℕ => X n × X n × X n × X n\n    let swap := fun (n : ℕ) (g : Gate n) (s : X n) =>\n      s.val.map (Equiv.swap g.1.1 g.1.2).toEmbedding\n    let gateEntry : ∀ n, Gate n → ℝ → X n → X n → ℝ :=\n      fun n g θ row col =>\n        let lo := min g.1.1 g.1.2\n        let hi := max g.1.1 g.1.2\n        let flipped := swap n g col\n        if flipped = col.val then\n          if row = col then 1 else 0\n        else if row = col then Real.cos θ\n        else if row.val = flipped then\n          let between := (col.val.filter fun i => lo < i ∧ i < hi).card\n          let sign : ℝ := if g.2 = true then (-1 : ℝ) ^ between else 1\n          if lo ∈ col.val then sign * Real.sin θ else -sign * Real.sin θ\n        else 0\n    let gateMoment : ∀ n, Gate n → Matrix (Quad n) (Quad n) ℂ :=\n      fun n g row col =>\n        let sample := fun j : Fin 8 =>\n          let θ := 2 * Real.pi * ((j.val : ℕ) : ℝ) / 8\n          ((gateEntry n g θ row.1 col.1 * gateEntry n g θ row.2.1 col.2.1 *\n            gateEntry n g θ row.2.2.1 col.2.2.1 * gateEntry n g θ row.2.2.2 col.2.2.2 : ℝ) : ℂ)\n        Finset.univ.sum sample / 8\n    let circuitMoment : ∀ n, List (Gate n) → ℕ → Matrix (Quad n) (Quad n) ℂ :=\n      fun n gates repetitions => (gates.reverse.map (gateMoment n)).prod ^ repetitions\n    let pairVector : ∀ n, Quad n → ℂ := fun _ row =>\n      if row.1 = row.2.2.1 ∧ row.2.1 = row.2.2.2 then 1 else 0\n    let crossVector : ∀ n, Quad n → ℂ := fun _ row =>\n      if row.1 = row.2.2.2 ∧ row.2.1 = row.2.2.1 then 1 else 0\n    let haarMoment : ∀ n, Matrix (Quad n) (Quad n) ℂ :=\n      fun n row col =>\n        let d : ℂ := (Fintype.card (X n) : ℕ)\n        let p := pairVector n\n        let q := crossVector n\n        (d * (p row * p col + q row * q col) - (p row * q col + q row * p col)) /\n          (d * (d ^ 2 - 1))\n    let connected : ∀ n, List (Gate n) → Prop :=\n      fun n gates =>\n        (∀ g ∈ gates, g.1.1 ≠ g.1.2) ∧\n          (SimpleGraph.fromRel (fun a b : Fin n =>\n            ∃ g ∈ gates, g.1.1 = a ∧ g.1.2 = b)).Connected\n    let polynomial : (ℕ → ℕ) → Prop := fun f =>\n      ∃ c a N : ℕ, 0 < c ∧ ∀ n, N ≤ n → 2 ≤ n → f n ≤ c * n ^ a\n    let positive : (ℕ → ℕ) → Prop := fun L => ∀ n, 2 ≤ n → 1 ≤ L n\n    ∀ gates : (n : ℕ) → List (Gate n),\n      (∀ n, 2 ≤ n → connected n (gates n)) →\n      polynomial (fun n => (gates n).length) →\n      let exponentiallySmall : (ℕ → ℕ) → Prop := fun L =>\n        ∃ (C α : ℝ) (N : ℕ), 0 < C ∧ 0 < α ∧ ∀ n, N ≤ n → 2 ≤ n → k < n →\n          ∀ v : Quad n → ℂ,\n            let A := haarMoment n - circuitMoment n (gates n) (L n)\n            Finset.univ.sum (fun i => ‖A.mulVec v i‖ ^ 2) ≤\n              (C * Real.exp (-α * (n : ℝ))) ^ 2 * Finset.univ.sum (fun i => ‖v i‖ ^ 2)\n      ∃ L, positive L ∧ polynomial L ∧ exponentiallySmall L\n",
+    "state": "preparing",
+    "target_digest": "47bdbe5b2e3dce12598ef35b371727b84a62b15de580fa252c25347448ac000e"
+  },
+  "target_id": "proposition"
+}
