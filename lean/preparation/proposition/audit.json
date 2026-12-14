@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "n=k 时扇区只有一维，n<k 时无该扇区基向量。两种情形均落在最终误差界的检验范围之外。",
+      "clause": "fixed-weight-sector",
+      "conclusion": "扇区维数是二项式系数，Quad n 的四个指标给出式（F.91）两个原矩阵因子及两个共轭因子的坐标。",
+      "definitions": "X n 的每个元素是 Fin n 中恰有 k 个元素的位置集合，与含 k 个一的二进制串逐一对应。",
+      "dependencies": "把占据位置集合映射到相应二进制计算基，结合有限集合计数得到维数和四重张量基的指标。",
+      "hypotheses": "k 至少为一，正文把误差定义在 n>k 的扇区。Lean 用 k<n 限制最终误差估计的适用范围。",
+      "nonvacuity": "任取固定 k≥1，每个 n≥k+1 均存在至少两个不同的 k 元子集，从而有无穷多个有效扇区。",
+      "quantifiers": "先任取一个固定的正整数 k，再考虑所有 n 的电路族及其渐近行为，k 在 n 增大时保持固定。",
+      "scope_and_credit": "扇区定义来自原论文第 3 页定义 2 及式（2），固定 k 的渐近设定见附录 F.8 定理 F.4。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "重复出现的端点对在列表中按次计入门数，在图中仍对应同一条边。n=2 时一条边即可连通。",
+      "clause": "connected-pattern-family",
+      "conclusion": "每个连通且门数至多多项式增长的模式族都进入结论，图连通条件可直接用于任意门列表。",
+      "definitions": "用门列表保留时间顺序，用有限无向图记录出现过的门端点对，列表长度即门数 J_n。",
+      "dependencies": "SimpleGraph.fromRel 把端点关系无向化。图的可达性给出连接任意两个比特的门端点路径。",
+      "hypotheses": "每个门端点互异，门图以全部 n 个量子比特为顶点。连通性保证 n≥2 时模式至少有一门。",
+      "nonvacuity": "对每个 n≥2 依次放置 n−1 个相邻比特 RBS 门，构成连通路径且满足 J_n=n−1。",
+      "quantifiers": "在每个固定 k 下任取完整门模式族，并对每个 n≥2 核对端点与连通性。门数上界只需最终成立。",
+      "scope_and_credit": "定义 9 和附录 F.5 定义 F.1 给出连通的周期模式，附录 F.8 定理 F.4 给出门数增长假设。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "相邻端点之间没有比特，FBS 的奇偶因子等于一。两端同时空或同时占据时交换后集合保持原状。",
+      "clause": "beam-splitter-gates",
+      "conclusion": "端点同占据时门固定基向量。按 01、10 排序时，对角为余弦，上下非对角为带相反符号的正弦。",
+      "definitions": "交换等价映射互换门的两个占据位置，布尔值记录 RBS 或 FBS。FBS 的奇偶性只数两端点之间的占据。",
+      "dependencies": "交换 Equiv 保持基数，严格不等式 lo<i<hi 确定内部位置。以列的较小端点占据确定正弦符号。",
+      "hypotheses": "端点是两个不同的比特。交换保持位置集合的基数，因此所有非零条目仍在同一汉明重量扇区内。",
+      "nonvacuity": "在 n=2、k=1 上，RBS 的二维旋转块出现。在中间比特被占据的有效扇区可出现 FBS 的负奇偶因子。",
+      "quantifiers": "对每个模式中的门、每个角度和每对扇区基指标，门矩阵条目由端点占据和其余比特占据确定。",
+      "scope_and_credit": "门矩阵及符号核对原论文第 3 页定义 3、定义 4 与式（3）、式（5），实正交性来自相应平面旋转。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "一次重复时公式给出一个模式的门矩乘积。八点中零角出现一次，周期端点 2π 与零角无需重复计数。",
+      "clause": "periodic-independent-angle-moment",
+      "conclusion": "独立门矩的乘积等于全电路的平均矩。离散八点平均给出与连续均匀积分一致的单门矩条目。",
+      "definitions": "gateMoment 把四个实门条目乘积嵌入复数并做八点平均。circuitMoment 采用时间反序矩乘积的 L 次幂。",
+      "dependencies": "非恒定傅里叶频率的绝对值最多为四，八次单位根之和消去这些频率。独立性允许依次取有限矩阵乘积的期望。",
+      "hypotheses": "每门每次使用时角度在整个周期上均匀且独立重抽。实门的后两个共轭条目与原条目相同。",
+      "nonvacuity": "连通路径模式提供至少一个实际门次。两个不同门次即使共用端点，也各自具有独立角度。",
+      "quantifiers": "对每个尺寸、门次和重复轮次使用独立角度。单门平均可对四重张量矩的每个行列指标逐项计算。",
+      "scope_and_credit": "原论文第 10 页引理 1 与定义 9 的式（20）给出角度分布和重复结构，八点求积是形式化表示。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "d=2 时配对仍独立。d=1 时配对重合且分母为零，最终估计以 n>k≥1 保证公式不在该维数使用。",
+      "clause": "complex-haar-second-moment",
+      "conclusion": "按同一基表示的投影条目由配对矩阵乘其 Gram 逆矩阵得到，通分后得到 Lean 所写的 Haar 矩。",
+      "definitions": "p 和 q 分别表示同序配对和交叉配对。复酉 Haar 平均是到由 p、q 张成的不变空间的正交投影。",
+      "dependencies": "对角酉矩阵限制指标多重集相同，置换与二基向量混合限制不变量为两个配对。Haar 平均给出正交投影。",
+      "hypotheses": "有效扇区满足 d≥2，两个配对独立。其 Gram 矩阵的两个对角条目是 d²，两个非对角条目是 d。",
+      "nonvacuity": "取两个不同基指标，四元组 (i,j,i,j) 只贡献同序配对，(i,j,j,i) 只贡献交叉配对。",
+      "quantifiers": "对每个有效扇区和每对四重基指标，Haar 平均作用在 U(d) 的二个原因子及二个复共轭因子上。",
+      "scope_and_credit": "式（F.91）明确指定复酉群 U(d) 的 Haar 平均。本题用配对投影实现该式所要求的参考矩。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "零向量给出等式。非零向量可除以其范数归一化，平方两侧可逆是因为范数和界均为非负。",
+      "clause": "operator-norm-error",
+      "conclusion": "对每个向量成立的平方范数界等价于算子范数不超过 C exp(−αn)，即 Schatten 无穷范数界。",
+      "definitions": "差矩阵 A 的第一项是 Haar 二阶矩，第二项是电路二阶矩。条目按四重指标编排，向量范数取欧氏范数。",
+      "dependencies": "欧氏诱导算子范数等于最大奇异值。Mathlib 的 A.mulVec 与坐标模长平方总和表示该向量作用。",
+      "hypotheses": "算子在有限维复内积空间中作用，C 与 α 为正。适用 n 需同时达到阈值、n≥2 及 n>k。",
+      "nonvacuity": "每个有效扇区至少有两个基指标及相应的非零复向量，因此对全体向量的界确实限制了差算子。",
+      "quantifiers": "对选定的模式族与重复序列，存在正实数 C 和 α 及阈值 N。此后逐个有效 n 检验所有复向量。",
+      "scope_and_credit": "论文第 46 页式（F.90）和（F.91）给出误差的比较对象、逐项复共轭和 Schatten 无穷范数。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "多项式次数可取零。实指数和系数可向上取整以覆盖自然数实现，有限个小尺寸不影响渐近界。",
+      "clause": "polynomial-existence-and-exponential-accuracy",
+      "conclusion": "结论要求同一个 L_n 同时满足正性、多项式上界和指数误差。此存在命题的真伪直接回答原问。",
+      "definitions": "positive 给出正整数重复次数。polynomial 使用最终成立的自然数系数和次数，exponentiallySmall 给出复矩误差界。",
+      "dependencies": "n≥2 时上调整数系数和次数保持上界。独立角度矩及复酉 Haar 投影共同确定指数界中的算子。",
+      "hypotheses": "门模式族连通且门数受多项式控制。重复序列的正性从 n=2 起逐项要求，两个增长界都是最终要求。",
+      "nonvacuity": "常数序列 L_n=1 已满足正性和次数界，指数误差才是独立的实质限制。连通路径族可用于检验否定。",
+      "quantifiers": "模式族给定后才存在量化 L_n。多项式次数、指数率、常数和阈值允许随 k、族和所选序列而变。",
+      "scope_and_credit": "此条对应附录 F.10 式（F.93）前的存在性原句。Larocca 等人第 4.1 节获归功的是原文采用的判据。",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "09bf5b7d46b07ed2a096d1b6a3720dad437b3346ad6efe981a0dc988678c9516",
+  "repository": "lean4human/L4H-20261211-234612-AFE0-PolynomialRepetitionsForBeamSplitterUnitaryDesign",
+  "reviewer_operation": "site-review-y_RHw58ydsj65JYJvoh1_52cE3HQja398ZyMn-wkjKA",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "固定 PDF 为 arXiv:2309.15547v4（2025-05-13），第 46 页附录 F.10。式（F.93）之前询问多项式次数能否达到指数小误差，式（F.90）和（F.91）指定复酉 Haar 二阶矩与算子范数。定理 F.4 开头给出固定汉明重量和多项式门数的模式族范围，定义 2 至 4、引理 1、定义 9 和定义 F.1 给出扇区、门型、角度与连通性。本版陈述对每个符合上述条件的模式族保留完整的存在性命题，并可由其否定回答原问。式（F.94）与定理 F.4 处理随机模式矩阵的谱隙和梯度方差。原文在已核对版本中把式（F.93）的有效性留作待答。revision 3 当前管理引文的首条保存六位作者、2025 年与原问页码，其余三条分别定位门定义、抽角与周期结构、连通性。四条引文均未标为完整解答。固定上游已有的逆多项式谱隙定理覆盖式（F.94），对应本题的复酉 Haar 矩否证有独立分析论证，仍缺适用的固定 Lean 否证。 README 的双语题名和题面与 revision 3 的管理回读匹配。以 KaTeX 0.19.1 既存记录逐式对照本版公式，每语 26 处题面公式和 10 处假设公式，定界符、显示模式及反斜线均相符，记录合计 72 处且无警告。",
+  "source_digest": "ec6df62a30645c52a78f34be6a9bbaec72a942f4be9c39be39ee18d8c40f09b2",
+  "target_id": "proposition"
+}
