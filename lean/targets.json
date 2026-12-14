@@ -24,6 +24,30 @@
           "value": "判定连通分束器模式能否在多项式次数的重复内，以指数精度逼近复酉 Haar 二阶矩。"
         }
       },
+      "review": {
+        "boundary_cases": "误差界只在 n≥2 且 n>k 的充分大 n 上检验。此时 1≤k<n，维数至少为二，Haar 投影公式的分母 d(d²−1) 可用。有限个 n 的门族和重复次数可按量词要求补齐。",
+        "correspondence": {
+          "conclusion": "对每个合格的模式族，问题所问是能否选取正整数序列 L_n，使 L_n 有多项式上界且 D_n(L_n) 有指数衰减上界。命题及其否定分别给出原问的肯定与否定答案。",
+          "correspondence": "Lean 量化固定 k、门模式族和重复序列，并把算子范数界写成对每个复向量的平方范数不等式。自然数多项式次数足以刻画这里的实指数大 O，因为 n≥2 时可把指数和常数向上取整。",
+          "definitions": "用大小为 k 的位置集给汉明重量扇区标号，RBS/FBS 的门条目由实平面旋转给出。独立门矩相乘得到重复电路矩，复酉 Haar 矩是到两个酉不变配对的张成空间的正交投影。误差比较这两个四重张量算子的欧氏算子范数。",
+          "hypotheses": "固定正整数 k。对每个 n≥2，给定一个覆盖 n 个比特的连通门图和按时间排列的门列表。门数 J_n 有多项式上界，各门次的角度在一整周期上独立均匀取样。此背景见引理 1、定义 9、定义 F.1 和定理 F.4 开头。",
+          "reviewer": "site-review-y_RHw58ydsj65JYJvoh1_52cE3HQja398ZyMn-wkjKA",
+          "scope": "此题录入附录 F.10 的多项式重复次数存在性问题。定理 F.4 的方差尺度问题涉及 Δ_n 的下界条件，式（F.94）研究随机模式矩阵谱隙，式（F.93）之后的讨论还提出二者的关系。",
+          "source_statement": "arXiv:2309.15547v4 第 46 页，附录 F.10，固定文本第 2995 至 2996 行。作者原句为 “In fact, the existence of a repetition number Ln ∈ O(poly(n)) such that the total unitary is an O(1/ exp(α n))-approximate 2-design (for some α > 0) is equivalent (due to [11, Section 4.1]) to:” 随后给出式（F.93）。误差按同页式（F.90）和（F.91）定义。"
+        },
+        "dependencies": "把单门四个实条目的乘积展开为频率绝对值至多为四的傅里叶和，即可核对八点平均的精确性。用两个配对的 Gram 矩阵验证 Haar 投影，再由独立性与矩乘法得到重复电路矩。",
+        "domains": "量化固定正整数 k、所有 n≥2 的有序 RBS/FBS 模式族和正整数重复次数序列。误差在 n>k 时作用于汉明重量基的四重张量空间，向量和算子取复数域。",
+        "evidence": {
+          "audit_sha256": "729716266bc7e1cf7eaaf5ffcb7ebbb1a89205a72a7c19846be1a3385520352f",
+          "owner_pull_request": 1,
+          "proposal_sha256": "09bf5b7d46b07ed2a096d1b6a3720dad437b3346ad6efe981a0dc988678c9516"
+        },
+        "nonvacuity": "每个 n≥2 取相邻比特上的 RBS 路径模式即可满足连通与 J_n=n−1。每个固定 k 都有无穷多个 n>k，因此指数误差要求作用于非平凡扇区，且检验范围无上界。",
+        "preparer": "site-publication-72d8a7cde775f6e62138df5bc8ccc59aed2e531f",
+        "reviewer": "site-review-y_RHw58ydsj65JYJvoh1_52cE3HQja398ZyMn-wkjKA",
+        "source_sha256": "ec6df62a30645c52a78f34be6a9bbaec72a942f4be9c39be39ee18d8c40f09b2",
+        "target_digest": "47bdbe5b2e3dce12598ef35b371727b84a62b15de580fa252c25347448ac000e"
+      },
       "source": {
         "authors": [
           "Léo Monbroussou",
@@ -39,7 +63,7 @@
         "revision": "72d8a7cde775f6e62138df5bc8ccc59aed2e531f",
         "sha256": "ec6df62a30645c52a78f34be6a9bbaec72a942f4be9c39be39ee18d8c40f09b2"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "47bdbe5b2e3dce12598ef35b371727b84a62b15de580fa252c25347448ac000e"
     }
   }
