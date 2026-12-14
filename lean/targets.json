@@ -36,8 +36,8 @@
         "locator": "Appendix F, subsection ten, page 46, the existence question about polynomially many repetitions preceding Equation F dot Ninety-three and its ensuing discussion, with the error defined in Equations F dot Ninety and F dot Ninety-one.",
         "path": "README.md",
         "prior_credit": "Monbroussou, Mamon, Landman, Grilo, Kukla and Kashefi raised the polynomial repetition question and credited Larocca and coauthors for the criterion they use to express it.",
-        "revision": "535b12ab18ba305337e1668d6f7c83ed1f658cbe",
-        "sha256": "ca4cbb8543f2e30a5867d255b31b17c0d5b9564556622d5415f9e66e1a0c528e"
+        "revision": "72d8a7cde775f6e62138df5bc8ccc59aed2e531f",
+        "sha256": "ec6df62a30645c52a78f34be6a9bbaec72a942f4be9c39be39ee18d8c40f09b2"
       },
       "state": "preparing",
       "target_digest": "47bdbe5b2e3dce12598ef35b371727b84a62b15de580fa252c25347448ac000e"
